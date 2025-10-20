@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Secret Vault - Authentication</title>
+    <link rel="stylesheet" href="/static/login.css">
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-box">
+            <h1>🔒 Secret Vault</h1>
+
+            <!-- Setup Instructions (shown only on first run) -->
+            <div id="setupSection" class="setup-instructions" style="display: none;">
+                <h3>Setup Two-Factor Authentication</h3>
+                <p>To secure your vault, setup 2FA with Google Authenticator:</p>
+                <ol>
+                    <li>Install Google Authenticator on your phone</li>
+                    <li>Scan the QR code below</li>
+                    <li>Enter the 6-digit code shown in the app</li>
+                </ol>
+
+                <div class="qr-container">
+                    <img id="qrCode" src="/static/qr_code.png" alt="QR Code">
+                </div>
+            </div>
+
+            <!-- Login Form -->
+            <form id="totpForm">
+                <div class="input-group">
+                    <label for="totpCode">6-digit verification code</label>
+                    <input type="text"
+                           id="totpCode"
+                           maxlength="6"
+                           pattern="[0-9]{6}"
+                           placeholder="000000"
+                           class="code-input"
+                           required>
+                </div>
+
+                <button type="submit" id="submitBtn" class="login-btn">
+                    <span id="btnText">Unlock Vault</span>
+                    <span id="btnLoading" style="display: none;">Verifying...</span>
+                </button>
+            </form>
+
+            <div id="errorMessage" class="error"></div>
+            <div id="successMessage" class="success"></div>
+
+            <!-- Help text -->
+            <div style="text-align: center; margin-top: 20px; color: var(--muted); font-size: 13px;">
+                <p>Open Google Authenticator and enter the 6-digit code</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/totp_login.js"></script>
+</body>
+</html>

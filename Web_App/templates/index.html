@@ -1,0 +1,252 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Secret Vault</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <div class="container">
+    <aside class="sidebar">
+      <div class="search">
+        <input id="searchInput" placeholder="Search vault" />
+      </div>
+      <ul id="entriesList" class="entries"></ul>
+    </aside>
+
+    <main class="detail">
+      <!-- Simplified Header - Only Add New Button -->
+      <header class="detail-header">
+        <div class="detail-header-info">
+          <div class="detail-title" id="appTitle">Select an entry</div>
+          <div class="detail-folder" id="itemFolder">—</div>
+        </div>
+        <div class="detail-header-actions">
+            <button class="btn-primary" id="addNewBtn">+ Add New</button>
+            <button class="btn-secondary" id="healthCheckBtn" title="Database Health">
+                📊 Health Check
+            </button>
+        </div>
+      </header>
+
+      <section class="card">
+        <!-- Card Header with Title and Action Buttons -->
+        <div class="card-header">
+          <h3>Login credentials</h3>
+          <div class="card-actions">
+            <button class="btn-secondary" id="editEntryBtn" disabled>Edit</button>
+            <button class="btn-danger" id="deleteEntryBtn" disabled title="Delete entry">🗑️</button>
+          </div>
+        </div>
+
+        <label>Username</label>
+        <div class="field-row">
+          <div id="username" class="field">—</div>
+          <button id="copyUser" class="icon-btn" title="Copy username" disabled>⧉</button>
+        </div>
+
+        <label>Password</label>
+        <div class="field-row">
+          <div id="password" class="field masked">••••••••••••••••</div>
+          <div class="pw-controls">
+            <button id="toggleView" class="icon-btn" title="Show/Hide" disabled>👁️</button>
+            <button id="copyPass" class="icon-btn" title="Copy password" disabled>⧉</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3>Autofill options</h3>
+        <label>Website</label>
+        <div class="field-row">
+          <div id="website" class="field">—</div>
+          <button id="openSite" class="icon-btn" title="Open website" disabled>↗</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3>Item history</h3>
+        <div id="itemHistory" class="meta">—</div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Add/Edit Entry Modal with Footer -->
+  <div id="entryModal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modalTitle">Add New Entry</h2>
+        <span class="close">&times;</span>
+      </div>
+
+      <div class="modal-body">
+        <form id="entryForm">
+          <input type="hidden" id="entryId">
+
+          <div class="form-group">
+            <label>Item name *</label>
+            <input type="text" id="inputAppName" required>
+          </div>
+
+          <div class="form-group">
+            <label>Folder</label>
+            <select id="inputFolder">
+              <option value="">No Folder</option>
+              <option value="GAMES">GAMES</option>
+              <option value="SOCIAL">SOCIAL</option>
+              <option value="WORK">WORK</option>
+              <option value="FINANCE">FINANCE</option>
+              <option value="EMAIL">EMAIL</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Username/Email</label>
+            <input type="text" id="inputUsername">
+          </div>
+
+          <div class="form-group">
+            <label>Password</label>
+            <div class="field-row">
+              <input type="password" id="inputPassword" class="field">
+              <button type="button" id="generatePasswordBtn" class="icon-btn">🎲</button>
+              <button type="button" id="toggleInputPassword" class="icon-btn">👁️</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Website</label>
+            <input type="url" id="inputWebsite" placeholder="https://">
+          </div>
+
+          <div class="form-group">
+            <label>Notes</label>
+            <textarea id="inputNotes" rows="3"></textarea>
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer">
+        <div class="form-actions">
+          <button type="button" id="cancelBtn" class="btn-secondary">Cancel</button>
+          <button type="submit" id="saveBtn" class="btn-primary">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Password Generator Modal with Footer -->
+  <div id="generatorModal" class="modal generator-modal" style="display: none;">
+    <div class="modal-content" style="max-width: 500px;">
+      <div class="modal-header">
+        <h2>Password Generator</h2>
+        <span class="close-generator">&times;</span>
+      </div>
+
+      <div class="modal-body">
+        <div class="generator-tabs">
+          <button class="tab-btn active" data-tab="password">Password</button>
+          <button class="tab-btn" data-tab="passphrase">Passphrase</button>
+        </div>
+
+        <div id="passwordTab" class="tab-content active">
+          <div class="generated-password">
+            <input type="text" id="generatedPassword" readonly>
+            <button id="copyGenerated" class="icon-btn">⧉</button>
+          </div>
+
+          <div class="generator-options">
+            <div class="option-group">
+              <label>Length</label>
+              <input type="range" id="passwordLength" min="10" max="128" value="30">
+              <span id="lengthValue">30</span>
+            </div>
+
+            <div class="option-group">
+              <label>Include:</label>
+              <div class="checkbox-group">
+                <label><input type="checkbox" id="includeUpper" checked> A-Z</label>
+                <label><input type="checkbox" id="includeLower" checked> a-z</label>
+                <label><input type="checkbox" id="includeNumbers" checked> 0-9</label>
+                <label><input type="checkbox" id="includeSpecial" checked> !@#$%^&*</label>
+              </div>
+            </div>
+
+            <div class="option-group">
+              <label>Minimum numbers:</label>
+              <input type="number" id="minNumbers" min="0" max="10" value="4">
+            </div>
+
+            <div class="option-group">
+              <label>Minimum special:</label>
+              <input type="number" id="minSpecial" min="0" max="10" value="4">
+            </div>
+
+            <div class="option-group">
+              <label><input type="checkbox" id="avoidAmbiguous"> Avoid ambiguous characters (1lI0O)</label>
+            </div>
+          </div>
+        </div>
+
+        <div id="passphraseTab" class="tab-content">
+          <div class="generated-password">
+            <input type="text" id="generatedPassphrase" readonly>
+            <button id="copyPassphrase" class="icon-btn">⧉</button>
+          </div>
+
+          <div class="generator-options">
+            <div class="option-group">
+              <label>Number of words</label>
+              <input type="range" id="wordCount" min="3" max="8" value="4">
+              <span id="wordCountValue">4</span>
+            </div>
+
+            <div class="option-group">
+              <label>Separator</label>
+              <input type="text" id="wordSeparator" value="-" maxlength="1">
+            </div>
+
+            <div class="option-group">
+              <label><input type="checkbox" id="capitalizeWords"> Capitalize words</label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="generator-footer">
+        <div class="modal-actions">
+          <button id="regenerateBtn" class="btn-secondary">Regenerate</button>
+          <button id="usePasswordBtn" class="btn-primary">Use Password</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal with Footer -->
+  <div id="deleteConfirmModal" class="modal confirm-modal" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Confirm Delete</h2>
+        <span class="close-confirm">&times;</span>
+      </div>
+
+      <div class="modal-body">
+        <div class="confirm-message">
+          <h3>Are you sure?</h3>
+          <p>This will permanently delete the entry "<span id="deleteItemName"></span>".</p>
+          <p style="color: #ff6b6b; font-weight: 500; margin-top: 10px;">This action cannot be undone.</p>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <div class="confirm-actions">
+          <button id="cancelDelete" class="btn-secondary">Cancel</button>
+          <button id="confirmDelete" class="btn-danger">Delete Permanently</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
